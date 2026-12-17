@@ -68,6 +68,12 @@ async function runCheck(rest: string[]): Promise<void> {
   if (!name) fail('Usage: dep-rec check <package-name> [--json]');
 
   const result = await checkPackage(name);
+  // A name that doesn't resolve must fail a CI step, as the README promises.
+  // stdout stays pure JSON under --json, so the reason also goes to stderr.
+  if (!result.found) {
+    process.exitCode = 1;
+    if (values.json) console.error(`${result.name}: ${result.reason}`);
+  }
 
   printJsonOr(values.json, result, () => {
     if (!result.found) {

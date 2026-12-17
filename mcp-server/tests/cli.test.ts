@@ -78,6 +78,7 @@ describe("CLI — check", () => {
     const r = await runCli(["check", "dep-rec-test-nope-xyz-000", "--json"], { dbPath });
     assert.equal(r.jsonParseError, undefined);
     assert.equal(r.json.found, false);
+    assert.notEqual(r.code, 0, "a package that can't be resolved must fail the command");
     assert.equal(r.json.score, undefined, "an unresolvable package must not carry a score");
 
     // The hallucination warning is tied to a real 404 and nothing else. If
