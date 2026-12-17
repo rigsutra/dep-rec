@@ -1,0 +1,71 @@
+name: release
+
+# Publishing a GitHub release tagged vX.Y.Z publishes that version to npm
+# (trusted publishing, so npm shows provenance and no token is stored) and
+# then to the official MCP Registry.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: mcp-server
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write   # npm trusted publishing and MCP Registry login
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.28
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.x'   # npm 11.5.1+ is needed for trusted publishing
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Tag matches package.json
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          test "v$version" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME != v$version"; exit 1; }
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - run: npm ci
+      - run: npm test
+      - run: npm publish   # prepack builds dist/
+
+      - name: Set server.json version
+        run: |
+          jq --arg v "$VERSION" '.version = $v | .packages[0].version = $v' server.json > server.tmp
+          mv server.tmp server.json
+
+      - uses: sigstore/cosign-installer@v3
+
+      - name: Download and verify mcp-publisher
+        run: |
+          set -euo pipefail
+          archive="mcp-publisher_linux_amd64.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl --fail -sSL -o "$archive" "$base_url/$archive"
+          curl --fail -sSL -o "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+
+      - name: Wait for npm to serve the new version
+        timeout-minutes: 10
+        run: until npm view "dep-rec@$VERSION" version >/dev/null 2>&1; do sleep 15; done
+
+      - name: Publish to the MCP Registry
+        run: |
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish

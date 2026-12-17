@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.rigsutra/dep-rec",
+  "title": "dep-rec: npm package safety checks",
+  "description": "Checks npm packages live for hallucinated names, typosquats, and new or vulnerable versions.",
+  "repository": {
+    "url": "https://github.com/rigsutra/dep-rec",
+    "source": "github",
+    "subfolder": "mcp-server"
+  },
+  "websiteUrl": "https://github.com/rigsutra/dep-rec#readme",
+  "version": "0.8.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "dep-rec",
+      "version": "0.8.0",
+      "transport": { "type": "stdio" },
+      "packageArguments": [{ "type": "positional", "value": "mcp" }]
+    }
+  ]
+}

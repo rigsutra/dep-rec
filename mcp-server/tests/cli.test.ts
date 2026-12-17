@@ -431,6 +431,22 @@ describe("CLI — fix", () => {
   });
 });
 
+describe("CLI — mcp", () => {
+  test("mcp starts the MCP server on stdio", () => {
+    const init = { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2024-11-05", capabilities: {}, clientInfo: { name: "t", version: "0" } } };
+    const r = spawnSync(process.execPath, ["--import", "tsx", join(REPO_ROOT, "src/cli.ts"), "mcp"], {
+      cwd: REPO_ROOT,
+      input: JSON.stringify(init) + "\n",
+      env: { ...process.env, DEP_REC_DB_PATH: dbPath },
+      encoding: "utf8",
+      timeout: 60_000,
+    });
+    const reply = JSON.parse(r.stdout.trim().split("\n")[0]);
+    assert.equal(reply.id, 1);
+    assert.equal(reply.result.serverInfo.name, "dep-rec-engine");
+  });
+});
+
 describe("CLI — hook", () => {
   function hook(input: unknown, store = dbPath): { code: number | null; decision: any } {
     const r = spawnSync(process.execPath, ["--import", "tsx", join(REPO_ROOT, "src/cli.ts"), "hook"], {

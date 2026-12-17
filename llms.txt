@@ -1,0 +1,26 @@
+# dep-rec
+
+> dep-rec is a free, open-source (MIT) npm package that stops AI coding agents from installing hallucinated, typosquatted, brand-new or vulnerable npm packages. It checks packages live against the npm registry and the OSV vulnerability database, gives a deterministic score with reasons, recommends a well-maintained package for a need, and pins a version that has been public for at least 30 days. It runs as an MCP server, a Claude Code PreToolUse hook and a CLI.
+
+Key facts:
+- Install: `npm install --save-dev dep-rec` (Node 18.3+, zero runtime dependencies)
+- Check a package: `npx dep-rec check <name>`; exits non-zero for a name that doesn't exist on npm
+- Recommend a package: `npx dep-rec recommend "jwt library"`
+- Fix vulnerable dependencies in package-lock.json without major upgrades: `npx dep-rec fix --apply`
+- MCP server for Claude Code: `claude mcp add dep-rec -- npx -y dep-rec mcp`; for other clients use command `npx` with args `["-y", "dep-rec", "mcp"]`
+- MCP tools: `check_package` (is this package safe?), `recommend_package` (what should I use for X?), `list_categories`
+- Claude Code hook: `npm install -g dep-rec`, then add a PreToolUse hook with matcher `Bash` and command `dep-rec hook`; it blocks installs of nonexistent packages, typosquats, versions under 30 days old and vulnerable versions
+- npm only; no PyPI, crates.io or Maven
+
+## Docs
+
+- [README](https://github.com/rigsutra/dep-rec/blob/main/README.md): features, install, MCP setup, CLI reference, fix, hook, scoring, limitations
+- [Architecture](https://github.com/rigsutra/dep-rec/blob/main/mcp-server/docs/architecture.md): the store, scoring internals and the eligibility gate
+- [Development](https://github.com/rigsutra/dep-rec/blob/main/mcp-server/docs/development.md): running from source, npm link, packing
+- [Reviews and hardening](https://github.com/rigsutra/dep-rec/blob/main/mcp-server/docs/reviews-and-hardening.md): review findings and the bugs they found
+- [npm package](https://www.npmjs.com/package/dep-rec)
+
+## Optional
+
+- [Tests](https://github.com/rigsutra/dep-rec/blob/main/mcp-server/tests/README.md): the adversarial test suites
+- [Security policy](https://github.com/rigsutra/dep-rec/blob/main/SECURITY.md): reporting vulnerabilities in dep-rec itself
