@@ -88,25 +88,30 @@ and `[cache]` reads `[live-fetch]` the first time a package is seen.
 
 ## Use with an AI assistant
 
-Add to your assistant's MCP config — Claude Code's `.mcp.json`, Cursor's
-`mcp.json`, or equivalent:
+Claude Code, one command:
+
+```bash
+claude mcp add dep-rec -- npx -y dep-rec mcp
+```
+
+Cursor, Claude Desktop, VS Code, Windsurf or any other MCP client: add this to
+its MCP config (Cursor's `mcp.json`, Claude Desktop's
+`claude_desktop_config.json`, or equivalent):
 
 ```json
 {
   "mcpServers": {
     "dep-rec": {
       "command": "npx",
-      "args": ["-y", "-p", "dep-rec", "dep-rec-mcp-server"]
+      "args": ["-y", "dep-rec", "mcp"]
     }
   }
 }
 ```
 
-The `-p dep-rec` matters: the binary is `dep-rec-mcp-server` but the
-package is `dep-rec`, so a bare `npx -y dep-rec-mcp-server` would look
-for a package by that name and 404. Already installed in the project? Use
-`"command": "node"` with
-`["node_modules/dep-rec/dist/server.js"]` instead.
+Already installed in the project? Use `"command": "node"` with
+`["node_modules/dep-rec/dist/server.js"]` instead. The older
+`npx -y -p dep-rec dep-rec-mcp-server` form still works.
 
 Then the conversation goes differently:
 
@@ -185,7 +190,7 @@ Real output from `check_package` on `csvparser`, unedited:
 > a poor proxy for "last release". The gate understates this package's
 > staleness by eight years. It still excludes it, so the verdict is right for
 > the wrong reason — tracked in
-> [reviews and hardening](docs/reviews-and-hardening.md).
+> [reviews and hardening](https://github.com/rigsutra/dep-rec/blob/main/mcp-server/docs/reviews-and-hardening.md).
 
 Note what's absent: no bare boolean verdict to misread. `score` never appears
 without `reasons`; `recommendable: false` never without
@@ -211,6 +216,7 @@ dep-rec recommend "<need>" [--runtime node|edge] [--license MIT] [--limit 1-20] 
 dep-rec categories [--json] [--db <path>]
 dep-rec fix [--apply] [--no-test] [--dir <path>] [--json]
 dep-rec hook      # Claude Code PreToolUse hook, reads the tool call on stdin
+dep-rec mcp       # start the MCP server on stdio
 ```
 
 | Flag | Effect |
@@ -455,13 +461,13 @@ problem it's trying to solve:
 
 ## Documentation
 
-- [Architecture](docs/architecture.md) — the persistent store, scoring
+- [Architecture](https://github.com/rigsutra/dep-rec/blob/main/mcp-server/docs/architecture.md) — the persistent store, scoring
   internals, the eligibility gate
-- [Development](docs/development.md) — running from source, `npm link`,
+- [Development](https://github.com/rigsutra/dep-rec/blob/main/mcp-server/docs/development.md) — running from source, `npm link`,
   packing
-- [Reviews and hardening](docs/reviews-and-hardening.md) — every external
+- [Reviews and hardening](https://github.com/rigsutra/dep-rec/blob/main/mcp-server/docs/reviews-and-hardening.md) — every external
   review finding, the stress harness, and the bugs both found
-- [Tests](tests/README.md) — 447 adversarial scenarios across seven suites
+- [Tests](https://github.com/rigsutra/dep-rec/blob/main/mcp-server/tests/README.md) — 447 adversarial scenarios across seven suites
 
 ## License
 

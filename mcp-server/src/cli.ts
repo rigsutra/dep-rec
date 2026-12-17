@@ -21,6 +21,7 @@ Usage:
   dep-rec categories [--json] [--db <path>]
   dep-rec fix [--apply] [--no-test] [--dir <path>] [--json]
   dep-rec hook   (Claude Code PreToolUse hook; reads the tool call on stdin)
+  dep-rec mcp    (start the MCP stdio server; same as dep-rec-mcp-server)
 
 fix:
   Finds vulnerable packages in package-lock.json (direct and transitive) and
@@ -262,6 +263,11 @@ async function main(): Promise<void> {
       return runFix(rest);
     case "hook":
       return runHook();
+    case "mcp":
+      // MCP clients and registries launch a package by its name, which runs
+      // this binary, so the server has to be reachable from here too.
+      await import("./server.js");
+      return;
     case undefined:
     case "-h":
     case "--help":

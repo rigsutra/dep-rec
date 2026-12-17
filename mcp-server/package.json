@@ -6,18 +6,24 @@
   "license": "MIT",
   "author": "Ashish Singh",
   "description": "Stop AI agents installing hallucinated, typosquatted, brand-new or vulnerable npm packages: a Claude Code hook, an MCP server and a CLI that checks packages live against npm and OSV, recommends the best fit for a need, and patches vulnerable dependencies without major upgrades.",
+  "mcpName": "io.github.rigsutra/dep-rec",
   "engines": {
     "node": ">=18.3.0"
   },
   "repository": {
     "type": "git",
-    "url": "git+ssh://git@github.com/rigsutra/dep-rec.git",
+    "url": "git+https://github.com/rigsutra/dep-rec.git",
     "directory": "mcp-server"
+  },
+  "homepage": "https://github.com/rigsutra/dep-rec#readme",
+  "bugs": {
+    "url": "https://github.com/rigsutra/dep-rec/issues"
   },
   "keywords": [
     "npm",
     "mcp",
     "model-context-protocol",
+    "mcp-server",
     "claude-code",
     "hook",
     "ai-agent",
@@ -33,7 +39,10 @@
     "osv",
     "audit",
     "npm-audit-fix",
-    "package-recommendation"
+    "package-recommendation",
+    "cursor",
+    "npm-security",
+    "package-hallucination"
   ],
   "bin": {
     "dep-rec": "dist/cli.js",

@@ -88,25 +88,30 @@ and `[cache]` reads `[live-fetch]` the first time a package is seen.
 
 ## Use with an AI assistant
 
-Add to your assistant's MCP config — Claude Code's `.mcp.json`, Cursor's
-`mcp.json`, or equivalent:
+Claude Code, one command:
+
+```bash
+claude mcp add dep-rec -- npx -y dep-rec mcp
+```
+
+Cursor, Claude Desktop, VS Code, Windsurf or any other MCP client: add this to
+its MCP config (Cursor's `mcp.json`, Claude Desktop's
+`claude_desktop_config.json`, or equivalent):
 
 ```json
 {
   "mcpServers": {
     "dep-rec": {
       "command": "npx",
-      "args": ["-y", "-p", "dep-rec", "dep-rec-mcp-server"]
+      "args": ["-y", "dep-rec", "mcp"]
     }
   }
 }
 ```
 
-The `-p dep-rec` matters: the binary is `dep-rec-mcp-server` but the
-package is `dep-rec`, so a bare `npx -y dep-rec-mcp-server` would look
-for a package by that name and 404. Already installed in the project? Use
-`"command": "node"` with
-`["node_modules/dep-rec/dist/server.js"]` instead.
+Already installed in the project? Use `"command": "node"` with
+`["node_modules/dep-rec/dist/server.js"]` instead. The older
+`npx -y -p dep-rec dep-rec-mcp-server` form still works.
 
 Then the conversation goes differently:
 
@@ -211,6 +216,7 @@ dep-rec recommend "<need>" [--runtime node|edge] [--license MIT] [--limit 1-20] 
 dep-rec categories [--json] [--db <path>]
 dep-rec fix [--apply] [--no-test] [--dir <path>] [--json]
 dep-rec hook      # Claude Code PreToolUse hook, reads the tool call on stdin
+dep-rec mcp       # start the MCP server on stdio
 ```
 
 | Flag | Effect |
